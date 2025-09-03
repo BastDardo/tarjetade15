@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>¡Mis 15! – {Nombre}</title>
+  <meta name="description" content="Invitación de cumpleaños de 15 con confirmación por WhatsApp, mapa, alias para regalo y agregar al calendario."/>
+  <meta property="og:title" content="¡Mis 15!"/>
+  <meta property="og:description" content="Confirmá asistencia por WhatsApp, mirá el mapa, dejá canción y agregá la fecha al calendario."/>
+  <meta property="og:type" content="website"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    :root{ --bg:#faf7f4; --card:#fff; --ink:#1f2937; --muted:#6b7280; --brand:#9b5de5; --accent:#0ea5e9 }
+    *{box-sizing:border-box}
+    html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+    a{color:inherit}
+    .wrap{max-width:960px;margin:0 auto;padding:24px}
+    .card{background:var(--card);border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.06);overflow:hidden}
+    .hero{padding:56px 24px;display:grid;gap:16px;place-items:center;background:radial-gradient(1200px 600px at 50% -200px,#f7ede2,transparent)}
+    .names{font-family:"Playfair Display",serif;font-weight:700;font-size:clamp(34px,6vw,56px);letter-spacing:.5px;text-align:center}
+    .accent-word{color:var(--brand)}
+    .date{font-size:clamp(16px,2.6vw,20px);color:var(--muted)}
+    .cta{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:8px}
+    .btn{padding:12px 16px;border-radius:12px;border:1px solid transparent;cursor:pointer;text-decoration:none;display:inline-flex;gap:8px;align-items:center;font-weight:600}
+    .btn.brand{background:var(--brand);color:#fff}
+    .btn.outline{border-color:#e5e7eb;background:#fff;color:var(--ink)}
+    .btn.accent{background:var(--accent);color:#fff}
+    .section{padding:28px 24px;border-top:1px dashed #e5e7eb}
+    .section h2{font-family:"Playfair Display",serif;margin:0 0 10px;font-size:28px}
+    .grid{display:grid;gap:16px}
+    @media(min-width:900px){.grid.cols-2{grid-template-columns:1fr 1fr}}
+    .detail{padding:16px;border:1px solid #eee;border-radius:14px;background:#fff}
+    .detail h3{margin:0 0 6px;font-size:18px}
+    .muted{color:var(--muted)}
+    .pill{display:inline-block;font-size:14px;color:#fff;background:var(--accent);padding:6px 10px;border-radius:999px}
+    .countdown{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+    .cd-item{background:#fff;border:1px solid #eee;border-radius:12px;min-width:74px;padding:10px 12px;text-align:center}
+    .cd-item .n{font-weight:700;font-size:22px}
+    iframe.map{width:100%;height:360px;border:0;border-radius:14px}
+    .gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+    @media(min-width:700px){.gallery{grid-template-columns:repeat(4,1fr)}}
+    .gallery img{width:100%;height:160px;object-fit:cover;border-radius:12px}
+    footer{padding:24px;text-align:center;color:var(--muted);font-size:14px}
+    .small{font-size:12px}
+    .toast{position:fixed;inset:auto 16px 16px auto;background:#111;color:#fff;padding:10px 12px;border-radius:10px;opacity:0;transform:translateY(10px);transition:.25s}
+    .toast.show{opacity:1;transform:none}
+    .form-min{display:grid;gap:10px}
+    .field{display:grid;gap:6px}
+    .field input, .field textarea, .field select{padding:10px 12px;border:1px solid #e5e7eb;border-radius:10px}
+    .row{display:flex;gap:10px;flex-wrap:wrap}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="pill">¡Mis 15!</div>
+      <div class="names" id="guestOfHonor">Valentina <span class="accent-word">XV</span></div>
+      <div class="date" id="eventDateText">Sábado 15 de Noviembre de 2025 · 20:00 h</div>
+      <div class="cta">
+        <a class="btn brand" id="btnWhatsapp" target="_blank" rel="noopener">💬 Confirmar por WhatsApp</a>
+        <a class="btn outline" id="btnMap" target="_blank" rel="noopener">📍 Ver mapa</a>
+        <button class="btn accent" id="btnCalendar">📅 Agregar al calendario</button>
+      </div>
+      <div class="section" style="border:0;padding-top:18px">
+        <div class="countdown" id="countdown"></div>
+      </div>
+    </section>
+
+    <!-- DETALLES -->
+    <section class="section">
+      <h2>Detalles</h2>
+      <div class="grid cols-2">
+        <div class="detail">
+          <h3>La Fiesta</h3>
+          <div class="muted" id="venueName">Salón Brisas</div>
+          <div id="venueAddress">Av. Siempre Viva 742, Buenos Aires</div>
+          <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn outline" id="btnCopyAddress">Copiar dirección</button>
+            <a class="btn outline" id="btnUber" target="_blank" rel="noopener">Abrir Uber</a>
+            <a class="btn outline" id="btnCabify" target="_blank" rel="noopener">Abrir Cabify</a>
+          </div>
+        </div>
+        <div class="detail">
+          <h3>Dress code</h3>
+          <div id="dressCode">Elegante (toque lila)</div>
+          <div class="small muted" style="margin-top:6px">Clima estimado: <span id="climateHint">templado</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MAPA (opcional) -->
+    <section class="section" id="mapSection" style="display:none">
+      <h2>Cómo llegar</h2>
+      <iframe class="map" id="mapIframe" loading="lazy" allowfullscreen></iframe>
+      <div class="small muted" style="margin-top:6px">Podés abrirlo en tu app de mapas favorita desde el botón de arriba.</div>
+    </section>
+
+    <!-- CONFIRMAR ASISTENCIA (form opcional que arma el WhatsApp) -->
+    <section class="section">
+      <h2>Confirmar asistencia</h2>
+      <form class="form-min" id="rsvpForm">
+        <div class="field"><label>Nombre y apellido</label><input required id="fName" placeholder="Tu nombre"/></div>
+        <div class="row">
+          <div class="field" style="flex:1 1 180px"><label>Invitados (número)</label><input type="number" min="1" value="1" id="fGuests"/></div>
+          <div class="field" style="flex:1 1 240px"><label>Menú</label>
+            <select id="fMenu">
+              <option value="Sin preferencia">Sin preferencia</option>
+              <option>Carne</option>
+              <option>Vegetariano</option>
+              <option>Celíaco / Sin TACC</option>
+            </select>
+          </div>
+        </div>
+        <div class="field"><label>Comentarios (alergias, etc.)</label><textarea id="fMsg" rows="3" placeholder="Ej.: Sin TACC / vegano / llegada tarde"></textarea></div>
+        <button class="btn brand" type="submit">Armar WhatsApp y enviar</button>
+      </form>
+    </section>
+
+    <!-- EXTRAS -->
+    <section class="section">
+      <h2>Extras</h2>
+      <div class="grid cols-2">
+        <div class="detail">
+          <h3>Regalo</h3>
+          <div class="muted">Si preferís, podés hacer un regalo en dinero.</div>
+          <div class="row" style="margin-top:8px">
+            <button class="btn outline" id="btnCopyAlias">Copiar alias/CBU</button>
+            <a id="registryLink" class="btn outline" target="_blank" rel="noopener">Abrir link</a>
+          </div>
+          <div class="small muted" id="aliasShown" style="margin-top:6px"></div>
+        </div>
+        <div class="detail">
+          <h3>Playlist</h3>
+          <div class="muted">¡Sumá tu canción a la playlist!</div>
+          <a id="playlistLink" class="btn outline" target="_blank" rel="noopener">Abrir playlist</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- GALERÍA (opcional) -->
+    <section class="section" id="gallerySection" style="display:none">
+      <h2>Fotos</h2>
+      <div class="gallery" id="gallery"></div>
+    </section>
+
+    <!-- NOTAS -->
+    <section class="section">
+      <h2>Notas importantes</h2>
+      <ul class="muted" id="notes">
+        <li>Ingreso hasta las 21:30 h.</li>
+        <li>Estacionamiento en el lugar.</li>
+        <li>Usar el hashtag <span id="hashtag">#XVValen</span> en redes.</li>
+      </ul>
+    </section>
+  </div>
+  <footer>
+    Hecho con ❤ · Editá el bloque de configuración ↓ y subí este archivo a cualquier hosting.
+  </footer>
+</div>
+
+<!-- ==== CONFIGURACIÓN RÁPIDA ==== -->
+<script>
+  // ✅ Editá estos valores para personalizar la invitación de 15
+  const CONFIG = {
+    birthdayName: "Valentina",
+    eventDate: "2025-11-15T20:00:00-03:00", // ISO-8601 con zona horaria
+    dateText: "Sábado 15 de Noviembre de 2025 · 20:00 h",
+    venue: { name: "Salón Brisas", address: "Av. Siempre Viva 742, Buenos Aires" },
+    mapLink: "https://maps.google.com/?q=Salon+Brisas,Buenos+Aires",
+    mapEmbed: "https://www.google.com/maps?q=Salon+Brisas,Buenos+Aires&output=embed",
+    whatsappPhone: "+5491122334455", // con código de país, sin espacios
+    rsvpLabel: "Hola! Quiero confirmar mi asistencia a los 15 de ",
+    dressCode: "Elegante (toque lila)",
+    registryUrl: "", // si usás link a billetera/mercadopago
+    aliasOrCBU: "ALIAS.EJEMPLO.XV", // mostrado y copiable
+    playlistUrl: "https://open.spotify.com/playlist/xxxxxxxx",
+    hashtag: "#XVValen",
+    climateHint: "templado",
+    gallery: [
+      // URLs absolutas de imágenes (vacío para ocultar)
+    ],
+    notes: [
+      "Ingreso hasta las 21:30 h.",
+      "Estacionamiento en el lugar.",
+      "Usar el hashtag #XVValen en redes."
+    ]
+  };
+
+  // ==== LÓGICA ====
+  const $ = sel => document.querySelector(sel);
+  const fmt = n => n.toString().padStart(2,'0');
+
+  function hydrate(){
+    $('#guestOfHonor').innerHTML = `${CONFIG.birthdayName} <span class="accent-word">XV</span>`;
+    $('#eventDateText').textContent = CONFIG.dateText;
+    $('#venueName').textContent = CONFIG.venue.name;
+    $('#venueAddress').textContent = CONFIG.venue.address;
+    $('#dressCode').textContent = CONFIG.dressCode;
+    $('#climateHint').textContent = CONFIG.climateHint;
+    $('#btnMap').href = CONFIG.mapLink;
+    if(CONFIG.mapEmbed){
+      $('#mapSection').style.display='block';
+      $('#mapIframe').src = CONFIG.mapEmbed;
+    }
+    $('#registryLink').href = CONFIG.registryUrl || '#';
+    if(!CONFIG.registryUrl) $('#registryLink').style.display = 'none';
+    $('#playlistLink').href = CONFIG.playlistUrl;
+    $('#hashtag').textContent = CONFIG.hashtag;
+    const $notes = $('#notes');
+    if(CONFIG.notes?.length){
+      $notes.innerHTML = CONFIG.notes.map(n=>`<li>${n}</li>`).join('');
+    }
+
+    // Mostrar alias
+    $('#aliasShown').textContent = CONFIG.aliasOrCBU ? `Alias/CBU: ${CONFIG.aliasOrCBU}` : '';
+
+    // WhatsApp RSVP
+    buildWhatsappLink();
+
+    // Galería
+    if(CONFIG.gallery && CONFIG.gallery.length){
+      $('#gallerySection').style.display='block';
+      $('#gallery').innerHTML = CONFIG.gallery.map(src=>`<img loading="lazy" src="${src}" alt="Foto">`).join('');
+    }
+
+    // Ride-hailing links
+    const encAddr = encodeURIComponent(CONFIG.venue.address);
+    $('#btnUber').href = `https://m.uber.com/ul/?action=setPickup&dropoff[formatted_address]=${encAddr}`;
+    $('#btnCabify').href = `https://cabify.com/es/app`;
+
+    // Countdown
+    startCountdown(new Date(CONFIG.eventDate));
+  }
+
+  function startCountdown(target){
+    const box = $('#countdown');
+    function tick(){
+      const now = new Date();
+      let diff = Math.max(0, target - now);
+      const d = Math.floor(diff/86400000); diff -= d*86400000;
+      const h = Math.floor(diff/3600000); diff -= h*3600000;
+      const m = Math.floor(diff/60000); diff -= m*60000;
+      const s = Math.floor(diff/1000);
+      box.innerHTML = ['Días', 'Horas', 'Min', 'Seg'].map((lbl,i)=>{
+        const val = [d,h,m,s][i];
+        return `<div class="cd-item"><div class="n">${fmt(val)}</div><div class="lbl muted">${lbl}</div></div>`;
+      }).join('');
+    }
+    tick();
+    setInterval(tick,1000);
+  }
+
+  function buildWhatsappLink(customMsg){
+    const base = `${CONFIG.rsvpLabel}${CONFIG.birthdayName}`;
+    const url = new URL('https://wa.me/' + CONFIG.whatsappPhone.replace(/[^0-9]/g,''));
+    const msg = customMsg || `${base} – ${CONFIG.dateText} en ${CONFIG.venue.name} (${CONFIG.venue.address}).`;
+    url.searchParams.set('text', msg);
+    $('#btnWhatsapp').href = url.toString();
+  }
+
+  // Copiar dirección
+  $('#btnCopyAddress')?.addEventListener('click', async()=>{
+    await navigator.clipboard.writeText(CONFIG.venue.address);
+    toast('Dirección copiada');
+  });
+
+  // Copiar alias/cbu
+  $('#btnCopyAlias')?.addEventListener('click', async()=>{
+    if(!CONFIG.aliasOrCBU){ toast('No hay alias/cbu configurado'); return; }
+    await navigator.clipboard.writeText(CONFIG.aliasOrCBU);
+    toast('Alias/CBU copiado');
+  });
+
+  // Form RSVP que arma el WhatsApp con nombre, cantidad, menú e info
+  $('#rsvpForm').addEventListener('submit', e=>{
+    e.preventDefault();
+    const name = $('#fName').value.trim();
+    const guests = $('#fGuests').value || '1';
+    const menu = $('#fMenu').value || 'Sin preferencia';
+    const notes = $('#fMsg').value.trim();
+    const custom = `Hola! Soy ${name}. Confirmo ${guests} ${guests==1?'persona':'personas'}. Menú: ${menu}` + (notes?`. Notas: ${notes}`:'') + `.`;
+    buildWhatsappLink(custom);
+    window.open($('#btnWhatsapp').href,'_blank');
+  });
+
+  // Agregar al calendario (descarga ICS)
+  $('#btnCalendar').addEventListener('click', ()=>{
+    const start = new Date(CONFIG.eventDate);
+    const end = new Date(start.getTime()+5*3600000); // 5 h estimadas
+    const ics = makeICS({
+      title: `Fiesta de 15 – ${CONFIG.birthdayName}`,
+      start, end,
+      description: `Cumpleaños de 15. Ubicación: ${CONFIG.venue.name} – ${CONFIG.venue.address}. ${CONFIG.hashtag}`,
+      location: `${CONFIG.venue.name} – ${CONFIG.venue.address}`
+    });
+    const blob = new Blob([ics], {type:'text/calendar'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'mis15.ics'; a.click();
+    setTimeout(()=>URL.revokeObjectURL(url), 2000);
+  });
+
+  function makeICS({title,start,end,description,location}){
+    function toICS(dt){
+      const y = dt.getUTCFullYear();
+      const mo = fmt(dt.getUTCMonth()+1);
+      const d = fmt(dt.getUTCDate());
+      const h = fmt(dt.getUTCHours());
+      const mi = fmt(dt.getUTCMinutes());
+      const s = fmt(dt.getUTCSeconds());
+      return `${y}${mo}${d}T${h}${mi}${s}Z`;
+    }
+    const uid = `${Date.now()}@invitacion15`; 
+    return `BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//Invitacion15//ES\nCALSCALE:GREGORIAN\nMETHOD:PUBLISH\nBEGIN:VEVENT\nUID:${uid}\nDTSTAMP:${toICS(new Date())}\nDTSTART:${toICS(start)}\nDTEND:${toICS(end)}\nSUMMARY:${title}\nDESCRIPTION:${description}\nLOCATION:${location}\nEND:VEVENT\nEND:VCALENDAR`;
+  }
+
+  function toast(t){
+    let el = document.querySelector('.toast');
+    if(!el){ el = document.createElement('div'); el.className='toast'; document.body.appendChild(el); }
+    el.textContent = t; el.classList.add('show');
+    setTimeout(()=>el.classList.remove('show'), 2000);
+  }
+
+  // Init
+  hydrate();
+</script>
+</body>
+</html>
